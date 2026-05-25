@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ORCA // Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overscroll-behavior-y: contain;
+            height: 100%;
+            background-color: #050b14;
+        }
+
+        /* Fix blurry Lucide SVG icons on mobile displays */
+        svg.lucide {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke !important;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+    </style>
+</head>
+<body class="text-[#e2e8f0] flex flex-col justify-between min-h-screen antialiased selection:bg-cyan-950 relative overflow-hidden">
+
+    <canvas id="topoCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40"></canvas>
+
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-72 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <header class="w-full pt-16 px-8 text-center z-10">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-slate-800/80 bg-slate-900/50 backdrop-blur-md mb-4 shadow-sm">
+            <i data-lucide="waves" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+        <h1 class="text-3xl font-light tracking-[0.2em] uppercase text-white">Orca</h1>
+        <p class="text-xs tracking-widest text-slate-400 uppercase mt-2">Curated Dashboard Access</p>
+    </header>
+
+    <main class="w-full px-8 my-auto z-10 max-w-md mx-auto">
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+            
+            <div class="space-y-1.5">
+                <label for="email" class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block ml-1">Email Address</label>
+                <div class="relative group">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500 group-focus-within:text-cyan-400 transition-colors duration-200">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </span>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        required
+                        placeholder="name@example.com" 
+                        class="w-full bg-slate-900/60 border border-slate-800/80 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-slate-700 focus:bg-slate-900/90 transition-all duration-300 backdrop-blur-sm"
+                    >
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center px-1">
+                    <label for="password" class="text-[11px] font-medium uppercase tracking-wider text-slate-400 block">Password</label>
+                    <a href="#" class="text-[11px] font-medium text-cyan-400/80 hover:text-cyan-400 tracking-wide transition-colors">Forgot?</a>
+                </div>
+                <div class="relative group">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500 group-focus-within:text-cyan-400 transition-colors duration-200">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        required
+                        placeholder="••••••••" 
+                        class="w-full bg-slate-900/60 border border-slate-800/80 rounded-2xl pl-11 pr-12 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-slate-700 focus:bg-slate-900/90 transition-all duration-300 backdrop-blur-sm"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePasswordVisibility()" 
+                        class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 hover:text-slate-300 transition-colors"
+                    >
+                        <i id="passwordIcon" data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 px-1">
+                <span class="text-xs text-slate-400">Keep me signed in</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" value="" class="sr-only peer" checked>
+                    <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-400"></div>
+                </label>
+            </div>
+
+            <button 
+                type="submit" 
+                id="submitBtn"
+                class="w-full bg-white text-slate-950 font-medium text-sm py-4 rounded-2xl shadow-lg hover:bg-slate-100 active:scale-[0.98] transition-all duration-200 mt-4 flex items-center justify-center gap-2"
+            >
+                <span>Sign In</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </form>
+
+        <div class="relative flex py-6 items-center">
+            <div class="flex-grow border-t border-slate-900/80"></div>
+            <span class="flex-shrink mx-4 text-[10px] uppercase tracking-widest text-slate-600">or connect with</span>
+            <div class="flex-grow border-t border-slate-900/80"></div>
+        </div>
+
+        <button 
+            type="button"
+            onclick="triggerBiometrics()"
+            class="w-full bg-slate-900/40 border border-slate-800/50 hover:bg-slate-900 text-slate-300 text-xs font-medium py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors duration-200"
+        >
+            <i data-lucide="fingerprint" class="w-4 h-4 text-cyan-400/80"></i>
+            <span>Use Face ID / Touch ID</span>
+        </button>
+    </main>
+
+    <footer class="w-full pb-8 pt-4 text-center px-8 z-10">
+        <p class="text-xs text-slate-500">
+            Don't have an account? <a href="#" class="text-slate-300 font-medium hover:underline underline-offset-4">Request access</a>
+        </p>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons immediately
+        lucide.createIcons();
+
+        // Password Visibility Toggle Logic
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.getElementById('passwordIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // Form Submit Simulation
+        function handleLogin(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Verifying...</span>
+            `;
+
+            setTimeout(() => {
+                alert('Login Successful! Redirecting to dashboard...');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Sign In</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }, 1500);
+        }
+
+        function triggerBiometrics() {
+            alert('Launching system biometric hardware scanner...');
+        }
+
+        // --- Moving Topographic Background Logic ---
+        const canvas = document.getElementById('topoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let lines = [];
+        let count = 18; // Number of topo lines
+        let step = 0.003; // Animation speed
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initLines();
+        }
+
+        function initLines() {
+            lines = [];
+            for (let i = 0; i < count; i++) {
+                lines.push({
+                    y: (height / count) * i,
+                    seed: Math.random() * 100,
+                    amplitude: 25 + Math.random() * 35
+                });
+            }
+        }
+
+        // Simple math-based waves mimicking topographic noise maps
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.07)'; // soft cyan line color
+            ctx.lineWidth = 1.5;
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+                ctx.beginPath();
+                
+                for (let x = 0; x <= width; x += 10) {
+                    // Create multiple overlapping sin waves to look like organic terrain elevations
+                    let angle1 = (x * 0.003) + line.seed;
+                    let angle2 = (x * 0.008) - line.seed;
+                    let yOffset = Math.sin(angle1) * line.amplitude + Math.cos(angle2) * (line.amplitude * 0.4);
+                    
+                    if (x === 0) {
+                        ctx.moveTo(x, line.y + yOffset);
+                    } else {
+                        ctx.lineTo(x, line.y + yOffset);
+                    }
+                }
+                ctx.stroke();
+                line.seed += step; // Animates the terrain shift slowly
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+    </script>
+</body>
+</html>
